@@ -1,0 +1,88 @@
+@model VetKlinik.ViewModels.Doctors.DoctorFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="ClinicId" class="form-label"></label>
+    <select asp-for="ClinicId" asp-items="Model.Clinics" class="form-select"></select>
+    <span asp-validation-for="ClinicId" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    @if (!Model.IsEdit)
+    {
+        <div class="col-md-6 mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+    }
+</div>
+
+<div class="mb-3">
+    <label class="form-label fw-semibold">Uzmanlık Alanları</label>
+    <div class="row">
+        @foreach (var sp in Model.AvailableSpecialties)
+        {
+            var isChecked = Model.SelectedSpecialtyIds.Contains(sp.Id);
+            <div class="col-md-4 col-sm-6">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="SelectedSpecialtyIds"
+                           value="@sp.Id"
+                           id="sp_@sp.Id"
+                           @(isChecked ? "checked" : null) />
+                    <label class="form-check-label" for="sp_@sp.Id">@sp.Name</label>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="NewSpecialties" class="form-label"></label>
+    <input asp-for="NewSpecialties" class="form-control" placeholder="Örn: Ortopedi, Kardiyoloji" />
+    <span asp-validation-for="NewSpecialties" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+    <div class="row">
+        @foreach (var srv in Model.AvailableServices)
+        {
+            var isChecked = Model.SelectedServiceIds.Contains(srv.Id);
+            <div class="col-md-4 col-sm-6">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="SelectedServiceIds"
+                           value="@srv.Id"
+                           id="srv_@srv.Id"
+                           @(isChecked ? "checked" : null) />
+                    <label class="form-check-label" for="srv_@srv.Id">
+                        @srv.Name @(!srv.IsActive ? "(Pasif)" : "")
+                    </label>
+                </div>
+            </div>
+        }
+    </div>
+</div>

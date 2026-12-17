@@ -1,0 +1,46 @@
+@model VetKlinik.ViewModels.Services.ServiceDeleteViewModel
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<h2 class="mb-3">Hizmeti Sil</h2>
+
+<div class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Service.Name</h5>
+        <p class="text-muted mb-3">@(Model.Service.Clinic?.Name ?? "-")</p>
+
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Süre</dt>
+            <dd class="col-sm-8">@Model.Service.DurationMinutes dk</dd>
+
+            <dt class="col-sm-4">Ücret</dt>
+            <dd class="col-sm-8">@Model.Service.Price.ToString("N2") ₺</dd>
+
+            <dt class="col-sm-4">Bağlı Randevular</dt>
+            <dd class="col-sm-8">@Model.AppointmentCount</dd>
+
+            <dt class="col-sm-4">Atanan Hekimler</dt>
+            <dd class="col-sm-8">@Model.DoctorCount</dd>
+        </dl>
+
+        @if (!Model.CanDelete)
+        {
+            <div class="alert alert-warning">
+                Bu hizmet veritabanındaki randevu veya hekim atamalarıyla ilişkili olduğu için silinemez.
+                Hizmeti kapatmak için <a asp-action="Edit" asp-route-id="@Model.Service.Id">Düzenle</a> sayfasından pasif duruma getirebilirsiniz.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Bu hizmeti kalıcı olarak silmek istediğinizden emin misiniz?
+            </div>
+            <form asp-action="Delete" asp-route-id="@Model.Service.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,88 @@
+@model IReadOnlyList<VetKlinik.DTOs.DoctorListItemDto>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <div>
+        <h2 class="mb-0">Veteriner Hekimler</h2>
+        <small class="text-muted">@ViewData["ScopeDescription"]</small>
+    </div>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a asp-action="Create" class="btn btn-primary">Yeni Veteriner Ekle</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info mt-3">Görüntülenecek veteriner hekim bulunmamaktadır.</div>
+}
+else
+{
+    <div class="row g-3 mt-2">
+        @foreach (var doc in Model)
+        {
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="card-title mb-0">@doc.FullName</h5>
+                                <small class="text-muted">@doc.ClinicName</small>
+                            </div>
+                            @if (doc.AvailabilityCount > 0)
+                            {
+                                <span class="badge bg-success">@doc.AvailabilityCount Müsaitlik Dilimi</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Müsaitlik Yok</span>
+                            }
+                        </div>
+
+                        <p class="mb-1"><strong>E-posta:</strong> @doc.Email</p>
+                        <p class="mb-2"><strong>Telefon:</strong> @(string.IsNullOrWhiteSpace(doc.PhoneNumber) ? "-" : doc.PhoneNumber)</p>
+
+                        <div class="mb-2">
+                            <strong>Uzmanlık:</strong>
+                            @if (doc.Specialties.Count == 0)
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                @foreach (var sp in doc.Specialties)
+                                {
+                                    <span class="badge bg-info text-dark me-1">@sp</span>
+                                }
+                            }
+                        </div>
+
+                        <div class="mb-3">
+                            <strong>Hizmetler:</strong>
+                            @if (doc.Services.Count == 0)
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                            else
+                            {
+                                <span class="small">@string.Join(", ", doc.Services)</span>
+                            }
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-action="Details" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <a asp-action="Edit" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <a asp-action="Availabilities" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-success">Müsaitlik</a>
+                                <a asp-action="Delete" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

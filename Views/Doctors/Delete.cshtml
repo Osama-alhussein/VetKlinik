@@ -1,0 +1,39 @@
+@model VetKlinik.ViewModels.Doctors.DoctorDeleteViewModel
+@{
+    ViewData["Title"] = "Veteriner Hekim Sil";
+}
+
+<h2 class="mb-3">Veteriner Hekim Sil</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Doctor.FullName</h5>
+        <p class="text-muted mb-3">@(Model.Doctor.User?.Email ?? "-")</p>
+
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Klinik</dt>
+            <dd class="col-sm-8">@(Model.Doctor.Clinic?.Name ?? "-")</dd>
+
+            <dt class="col-sm-4">Bağlı Randevular</dt>
+            <dd class="col-sm-8">@Model.AppointmentCount</dd>
+        </dl>
+
+        @if (!Model.CanDelete)
+        {
+            <div class="alert alert-warning">
+                Bu veteriner hekime bağlı randevular bulunduğu için silinemez.
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Bu veteriner hekimi ve ilişkili müsaitlik takvimini silmek istediğinizden emin misiniz?
+            </div>
+            <form asp-action="Delete" asp-route-id="@Model.Doctor.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Doctor.Id" class="btn btn-outline-secondary">İptal</a>
+            </form>
+        }
+    </div>
+</div>

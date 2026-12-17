@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "Raporlar (REST API)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Klinik Raporları</h2>
+        <small class="text-muted">Veriler <code>/api/reports/appointments</code> ve <code>/api/reports/revenue</code> REST API uçlarından yüklenir.</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Yönetim Paneline Dön</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label for="fromDate" class="form-label">Başlangıç Tarihi</label>
+                <input type="date" id="fromDate" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label for="toDate" class="form-label">Bitiş Tarihi</label>
+                <input type="date" id="toDate" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <button type="button" id="loadReportsBtn" class="btn btn-primary">Raporları Getir</button>
+            </div>
+        </div>
+        <div id="reportError" class="text-danger small mt-2"></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Hizmet Türüne Göre Randevu Sayıları</div>
+            <div class="card-body" id="apptReportContainer">
+                <span class="text-muted small">Yükleniyor...</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Hizmet Türüne Göre Ciro Raporu</span>
+                <span class="badge bg-success fs-6" id="totalRevenueBadge">0,00 ₺</span>
+            </div>
+            <div class="card-body" id="revenueReportContainer">
+                <span class="text-muted small">Yükleniyor...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const fromEl = document.getElementById("fromDate");
+            const toEl = document.getElementById("toDate");
+            const errEl = document.getElementById("reportError");
+            const apptEl = document.getElementById("apptReportContainer");
+            const revEl = document.getElementById("revenueReportContainer");
+            const revBadge = document.getElementById("totalRevenueBadge");
+
+            async function loadReports() {
+                errEl.textContent = "";
+                const params = new URLSearchParams();
+                if (fromEl.value) params.set("from", fromEl.value);
+                if (toEl.value) params.set("to", toEl.value);
+                const qs = params.toString() ? `?${params.toString()}` : "";
+
+                try {
+                    const [r1, r2] = await Promise.all([
+                        fetch(`/api/reports/appointments${qs}`),
+                        fetch(`/api/reports/revenue${qs}`)
+                    ]);
+
+                    if (!r1.ok || !r2.ok) {
+                        const errBody = await (r1.ok ? r2 : r1).json().catch(() => ({}));
+                        errEl.textContent = errBody.error || "Raporlar alınamadı.";
+                        return;
+                    }
+
+                    const appts = await r1.json();
+                    const rev = await r2.json();
+
+                    if (appts.length === 0) {
+                        apptEl.innerHTML = '<p class="text-muted mb-0">Kayıt bulunamadı.</p>';
+                    } else {
+                        apptEl.innerHTML = `<table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light"><tr><th>Hizmet</th><th>Toplam</th><th>Bekleyen</th><th>Onaylı</th><th>Tamamlanan</th><th>Red/İptal</th></tr></thead>
+                            <tbody>${appts.map(x => `<tr><td>${x.serviceName}</td><td><strong>${x.totalCount}</strong></td><td>${x.pendingCount}</td><td>${x.approvedCount}</td><td>${x.completedCount}</td><td>${x.rejectedCount + x.cancelledCount}</td></tr>`).join("")}</tbody>
+                        </table>`;
+                    }
+
+                    revBadge.textContent = `${Number(rev.totalRevenue).toFixed(2)} ₺`;
+                    if (!rev.byService || rev.byService.length === 0) {
+                        revEl.innerHTML = '<p class="text-muted mb-0">Onaylı veya tamamlanmış randevu bulunamadı.</p>';
+                    } else {
+                        revEl.innerHTML = `<table class="table table-sm table-bordered mb-0">
+                            <thead class="table-light"><tr><th>Hizmet</th><th>Adet</th><th>Ciro (₺)</th></tr></thead>
+                            <tbody>${rev.byService.map(x => `<tr><td>${x.serviceName}</td><td>${x.appointmentCount}</td><td><strong>${Number(x.totalRevenue).toFixed(2)} ₺</strong></td></tr>`).join("")}</tbody>
+                        </table>`;
+                    }
+                } catch {
+                    errEl.textContent = "Sunucu ile bağlantı kurulurken hata oluştu.";
+                }
+            }
+
+            document.getElementById("loadReportsBtn").addEventListener("click", loadReports);
+            loadReports();
+        })();
+    </script>
+}

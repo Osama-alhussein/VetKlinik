@@ -1,0 +1,115 @@
+@model VetKlinik.Models.Doctor
+@{
+    ViewData["Title"] = $"Veteriner Hekim — {Model.FullName}";
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        [DayOfWeek.Monday] = "Pazartesi",
+        [DayOfWeek.Tuesday] = "Salı",
+        [DayOfWeek.Wednesday] = "Çarşamba",
+        [DayOfWeek.Thursday] = "Perşembe",
+        [DayOfWeek.Friday] = "Cuma",
+        [DayOfWeek.Saturday] = "Cumartesi",
+        [DayOfWeek.Sunday] = "Pazar"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.FullName</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Profil ve İletişim Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Klinik</dt>
+                    <dd class="col-sm-8">@(Model.Clinic?.Name ?? "-")</dd>
+
+                    <dt class="col-sm-4">E-posta</dt>
+                    <dd class="col-sm-8">@(Model.User?.Email ?? "-")</dd>
+
+                    <dt class="col-sm-4">Telefon</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.User?.PhoneNumber) ? "-" : Model.User.PhoneNumber)</dd>
+
+                    <dt class="col-sm-4">Uzmanlık Alanları</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Specialties.Count == 0)
+                        {
+                            <span class="text-muted">Belirtilmemiş</span>
+                        }
+                        else
+                        {
+                            @foreach (var sp in Model.Specialties)
+                            {
+                                <span class="badge bg-info text-dark me-1">@sp.Name</span>
+                            }
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Verebildiği Hizmetler</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.Services.Count == 0)
+                        {
+                            <span class="text-muted">Belirtilmemiş</span>
+                        }
+                        else
+                        {
+                            <ul class="mb-0 ps-3">
+                                @foreach (var srv in Model.Services)
+                                {
+                                    <li>@srv.Name (@srv.DurationMinutes dk - @srv.Price.ToString("N2") ₺)</li>
+                                }
+                            </ul>
+                        }
+                    </dd>
+                </dl>
+
+                @if (User.IsInRole(Roles.Admin))
+                {
+                    <hr />
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Bilgileri Düzenle</a>
+                        <a asp-action="Availabilities" asp-route-id="@Model.Id" class="btn btn-success btn-sm">Müsaitlik Takvimi</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Haftalık Müsaitlik Takvimi</div>
+            <div class="card-body">
+                @if (Model.Availabilities.Count == 0)
+                {
+                    <p class="text-muted mb-0">Tanımlı müsaitlik saati bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var slot in Model.Availabilities)
+                        {
+                            <tr>
+                                <td>@dayNames[slot.Day]</td>
+                                <td>@slot.StartTime.ToString("HH:mm")</td>
+                                <td>@slot.EndTime.ToString("HH:mm")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>

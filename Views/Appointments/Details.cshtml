@@ -1,0 +1,81 @@
+@model VetKlinik.Models.Appointment
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id}";
+    var statusText = Model.Status switch
+    {
+        AppointmentStatus.Pending => "Bekliyor",
+        AppointmentStatus.Approved => "Onaylandı",
+        AppointmentStatus.Rejected => "Reddedildi",
+        AppointmentStatus.Completed => "Tamamlandı",
+        AppointmentStatus.Cancelled => "İptal Edildi",
+        _ => Model.Status.ToString()
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu #@Model.Id</h2>
+    <div class="d-flex gap-2">
+        @if ((User.IsInRole(Roles.Veteriner) || User.IsInRole(Roles.Admin)) &&
+             Model.Status is not (AppointmentStatus.Cancelled or AppointmentStatus.Rejected))
+        {
+            <a asp-action="Manage" asp-route-id="@Model.Id" class="btn btn-success btn-sm">Onayla / Yönet</a>
+        }
+        @if ((User.IsInRole(Roles.Uye) || User.IsInRole(Roles.Admin)) &&
+             Model.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">Düzenle / Yeniden Planla</a>
+        }
+        @if ((User.IsInRole(Roles.Uye) || User.IsInRole(Roles.Admin)) &&
+             Model.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  data-confirm="Bu randevuyu iptal etmek istediğinizden emin misiniz?">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Randevuyu İptal Et</button>
+            </form>
+        }
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Sil</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Evcil Hayvan</dt>
+            <dd class="col-sm-9">@Model.Pet?.Name (@(Model.Pet?.Owner?.FullName ?? "-"))</dd>
+
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@Model.Service?.Name (@Model.DurationMinutes dk - @Model.Price.ToString("N2") ₺)</dd>
+
+            <dt class="col-sm-3">Veteriner Hekim</dt>
+            <dd class="col-sm-9">@Model.Doctor?.FullName</dd>
+
+            <dt class="col-sm-3">Tarih ve Saat</dt>
+            <dd class="col-sm-9">@Model.StartTime.ToString("yyyy-MM-dd HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9 fw-semibold">@statusText</dd>
+        </dl>
+    </div>
+</div>
+
+@if (Model.ExaminationNote != null)
+{
+    <div class="card border-info shadow-sm">
+        <div class="card-header fw-semibold">Muayene Notu</div>
+        <div class="card-body">
+            <p class="mb-1"><strong>Not:</strong> @Model.ExaminationNote.Notes</p>
+            @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote.Diagnosis))
+            {
+                <p class="mb-1"><strong>Tanı:</strong> @Model.ExaminationNote.Diagnosis</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote.Prescription))
+            {
+                <p class="mb-0"><strong>Tedavi / Reçete:</strong> @Model.ExaminationNote.Prescription</p>
+            }
+        </div>
+    </div>
+}

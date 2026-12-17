@@ -1,0 +1,42 @@
+@model VetKlinik.Models.Appointment
+@{
+    ViewData["Title"] = $"Randevu #{Model.Id} Sil";
+    var deleteWhat = Model.ExaminationNote != null
+        ? "randevuyu ve bağlı muayene notunu"
+        : "randevuyu";
+}
+
+<h2 class="mb-3">Randevu Kaydını Sil</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <h5 class="card-title">Randevu #@Model.Id</h5>
+
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">@Model.Pet?.Name (@(Model.Pet?.Owner?.FullName ?? "-"))</dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.Service?.Name (@Model.DurationMinutes dk - @Model.Price.ToString("N2") ₺)</dd>
+
+            <dt class="col-sm-4">Veteriner Hekim</dt>
+            <dd class="col-sm-8">@Model.Doctor?.FullName</dd>
+
+            <dt class="col-sm-4">Tarih ve Saat</dt>
+            <dd class="col-sm-8">@Model.StartTime.ToString("yyyy-MM-dd HH:mm") - @Model.EndTime.ToString("HH:mm")</dd>
+
+            <dt class="col-sm-4">Durum</dt>
+            <dd class="col-sm-8">@Model.Status</dd>
+        </dl>
+
+        <div class="alert alert-danger">
+            Bu @deleteWhat kalıcı olarak silmek istediğinizden emin misiniz?
+            Bu işlem geri alınamaz ve ciro raporlarını etkileyebilir.
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+@model IReadOnlyList<VetKlinik.Models.Clinic>
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Klinik Bilgileri ve Çalışma Saatleri</h2>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kayıtlı klinik bilgisi bulunmamaktadır.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var clinic in Model)
+        {
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">@clinic.Name</h4>
+                        <dl class="row mb-3">
+                            <dt class="col-sm-4">Adres</dt>
+                            <dd class="col-sm-8">@(clinic.Address ?? "-")</dd>
+
+                            <dt class="col-sm-4">Telefon</dt>
+                            <dd class="col-sm-8">@(clinic.Phone ?? "-")</dd>
+
+                            <dt class="col-sm-4">Çalışma Saatleri</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge bg-primary">
+                                    @clinic.OpenTime.ToString("HH:mm") - @clinic.CloseTime.ToString("HH:mm")
+                                </span>
+                            </dd>
+                        </dl>
+
+                        <div class="d-flex gap-2">
+                            <a asp-controller="Services" asp-action="Index" class="btn btn-outline-info btn-sm">
+                                Hizmetleri Gör
+                            </a>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <a asp-action="Edit" asp-route-id="@clinic.Id" class="btn btn-primary btn-sm">
+                                    Bilgileri ve Saatleri Düzenle
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

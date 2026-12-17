@@ -1,0 +1,42 @@
+@model VetKlinik.ViewModels.Pets.PetDeleteViewModel
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<h2 class="mb-3">Evcil Hayvan Kaydını Sil</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Pet.Name</h5>
+        <p class="text-muted mb-3">@Model.Pet.Species - @Model.Pet.Breed</p>
+
+        <dl class="row mb-3">
+            <dt class="col-sm-4">Sahibi</dt>
+            <dd class="col-sm-8">@(Model.Pet.Owner?.FullName ?? Model.Pet.OwnerId)</dd>
+
+            <dt class="col-sm-4">Aşı Kayıtları</dt>
+            <dd class="col-sm-8">@Model.VaccineCount</dd>
+
+            <dt class="col-sm-4">Bağlı Randevular</dt>
+            <dd class="col-sm-8">@Model.AppointmentCount</dd>
+        </dl>
+
+        @if (!Model.CanDelete)
+        {
+            <div class="alert alert-warning">
+                Bu evcil hayvana ait geçmiş veya aktif randevular bulunduğu için silinemez.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Pet.Id" class="btn btn-outline-secondary">Detaya Dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Bu evcil hayvan kaydını ve bağlı aşı geçmişini kalıcı olarak silmek istediğinizden emin misiniz?
+            </div>
+            <form asp-action="Delete" asp-route-id="@Model.Pet.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Pet.Id" class="btn btn-outline-secondary">İptal</a>
+            </form>
+        }
+    </div>
+</div>

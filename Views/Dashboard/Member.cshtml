@@ -1,0 +1,160 @@
+@model VetKlinik.ViewModels.Dashboard.MemberDashboardViewModel
+@{
+    ViewData["Title"] = "Üye Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Hayvan Sahibi Paneli</h2>
+        <small class="text-muted">Evcil hayvanlarınız, yaklaşan randevularınız ve aşı hatırlatmalarınız</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary btn-sm">Yeni Randevu Al</a>
+        <a asp-controller="Pets" asp-action="Create" class="btn btn-outline-primary btn-sm">Evcil Hayvan Ekle</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kayıtlı Evcil Hayvanlar</div>
+                <div class="display-6 fw-bold">@Model.RegisteredPetsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Yaklaşan Randevular</div>
+                <div class="display-6 fw-bold text-primary">@Model.UpcomingAppointmentsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Yaklaşan Aşılar</div>
+                <div class="display-6 fw-bold text-warning">@Model.UpcomingVaccinationsCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Yaklaşan Randevularım</span>
+                <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+            </div>
+            <div class="card-body">
+                @if (Model.UpcomingAppointments.Count == 0)
+                {
+                    <p class="text-muted mb-0">Yaklaşan randevunuz bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hayvan</th>
+                                    <th>Hizmet</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var appt in Model.UpcomingAppointments)
+                            {
+                                <tr>
+                                    <td>@appt.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@appt.PetName</td>
+                                    <td>@appt.ServiceName</td>
+                                    <td>
+                                        <a asp-controller="Appointments" asp-action="Details" asp-route-id="@appt.Id" class="badge text-decoration-none @(appt.Status == AppointmentStatus.Approved ? "bg-success" : "bg-warning text-dark")">
+                                            @(appt.Status == AppointmentStatus.Approved ? "Onaylandı" : "Bekliyor")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Yaklaşan Aşılar</span>
+                <a asp-controller="Vaccines" asp-action="Index" class="btn btn-sm btn-outline-primary">Aşı Takvimi</a>
+            </div>
+            <div class="card-body">
+                @if (Model.UpcomingVaccinations.Count == 0)
+                {
+                    <p class="text-muted mb-0">Yaklaşan aşı dozu bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Hayvan</th>
+                                    <th>Aşı</th>
+                                    <th>Sonraki Doz</th>
+                                    <th>Kalan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var v in Model.UpcomingVaccinations)
+                            {
+                                <tr>
+                                    <td>@v.PetName</td>
+                                    <td>@v.VaccineName</td>
+                                    <td>@v.NextDoseDate?.ToString("yyyy-MM-dd")</td>
+                                    <td><span class="badge bg-warning text-dark">@v.DaysUntilNextDose gün</span></td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Evcil Hayvanlarım</span>
+        <a asp-controller="Pets" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Yönet</a>
+    </div>
+    <div class="card-body">
+        @if (Model.Pets.Count == 0)
+        {
+            <p class="text-muted mb-0">Henüz kayıtlı evcil hayvanınız bulunmamaktadır.</p>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var pet in Model.Pets)
+                {
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded bg-light h-100 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-0">@pet.Name</h6>
+                                <small class="text-muted">@pet.Species - @pet.Breed</small>
+                            </div>
+                            <a asp-controller="Pets" asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

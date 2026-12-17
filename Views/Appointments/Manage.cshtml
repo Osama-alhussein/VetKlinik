@@ -1,0 +1,49 @@
+@model VetKlinik.Models.Appointment
+@{
+    ViewData["Title"] = $"Randevu Yönetimi #{Model.Id}";
+}
+
+<h2 class="mb-3">Randevu Yönetimi #@Model.Id</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <p class="mb-1"><strong>Evcil Hayvan:</strong> @Model.Pet?.Name</p>
+        <p class="mb-1"><strong>Hizmet:</strong> @Model.Service?.Name (@Model.DurationMinutes dk)</p>
+        <p class="mb-1"><strong>Tarih:</strong> @Model.StartTime.ToString("yyyy-MM-dd HH:mm") - @Model.EndTime.ToString("HH:mm")</p>
+        <p class="mb-3"><strong>Mevcut Durum:</strong> @Model.Status</p>
+
+        <form asp-action="Manage" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label for="status" class="form-label">Yeni Durum</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="@AppointmentStatus.Approved" selected="@(Model.Status == AppointmentStatus.Approved)">Onaylandı</option>
+                    <option value="@AppointmentStatus.Rejected" selected="@(Model.Status == AppointmentStatus.Rejected)">Reddedildi</option>
+                    <option value="@AppointmentStatus.Completed" selected="@(Model.Status == AppointmentStatus.Completed)">Tamamlandı</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="examinationNotes" class="form-label">Muayene Notu (İsteğe Bağlı)</label>
+                <textarea name="examinationNotes" id="examinationNotes" class="form-control" rows="3">@Model.ExaminationNote?.Notes</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="diagnosis" class="form-label">Tanı / Teşhis</label>
+                    <input name="diagnosis" id="diagnosis" class="form-control" value="@Model.ExaminationNote?.Diagnosis" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="prescription" class="form-label">Tedavi / Reçete</label>
+                    <input name="prescription" id="prescription" class="form-control" value="@Model.ExaminationNote?.Prescription" />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Geri Dön</a>
+            </div>
+        </form>
+    </div>
+</div>

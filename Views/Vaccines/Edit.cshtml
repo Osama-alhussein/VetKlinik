@@ -1,0 +1,34 @@
+@model VetKlinik.ViewModels.Vaccines.VaccineRecordFormViewModel
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<h2 class="mb-3">Aşı Kaydını Düzenle</h2>
+
+<div class="card shadow-sm" style="max-width: 660px;">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_VaccineFormFields" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" asp-route-petId="@Model.PetId" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function ($) {
+            if (!$ || !$.validator) return;
+            $.validator.addMethod("nextdoseafter", function (value) {
+                var given = $("#DateGiven").val();
+                if (!value || !given) return true;
+                return value >= given;
+            });
+            $.validator.unobtrusive.adapters.addBool("nextdoseafter");
+        })(jQuery);
+    </script>
+}

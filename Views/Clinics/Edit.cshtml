@@ -1,0 +1,72 @@
+@model VetKlinik.ViewModels.Clinics.ClinicEditViewModel
+@{
+    ViewData["Title"] = "Klinik Düzenle";
+}
+
+<h2 class="mb-3">Klinik Bilgileri ve Çalışma Saatlerini Düzenle</h2>
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="OpenTime" class="form-label"></label>
+                    <input asp-for="OpenTime" type="time" class="form-control" value="@Model.OpenTime.ToString("HH:mm")" />
+                    <span asp-validation-for="OpenTime" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="CloseTime" class="form-label"></label>
+                    <input asp-for="CloseTime"
+                           type="time"
+                           class="form-control"
+                           value="@Model.CloseTime.ToString("HH:mm")"
+                           data-val-closetimeafter="Kapanış saati açılış saatinden sonra olmalıdır." />
+                    <span asp-validation-for="CloseTime" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function ($) {
+            if (!$ || !$.validator) return;
+
+            $.validator.addMethod("closetimeafter", function (value) {
+                var openTime = $("#OpenTime").val();
+                if (!value || !openTime) return true;
+                return value > openTime;
+            });
+
+            $.validator.unobtrusive.adapters.addBool("closetimeafter");
+        })(jQuery);
+    </script>
+}

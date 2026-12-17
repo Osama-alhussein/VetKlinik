@@ -1,0 +1,42 @@
+@model VetKlinik.ViewModels.Vaccines.VaccineRecordFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="PetId" class="form-label"></label>
+    <select asp-for="PetId" asp-items="Model.Pets" class="form-select"></select>
+    <span asp-validation-for="PetId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VaccineName" class="form-label"></label>
+    <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı" />
+    <span asp-validation-for="VaccineName" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="DateGiven" class="form-label"></label>
+        <input asp-for="DateGiven"
+               type="date"
+               class="form-control"
+               value="@Model.DateGiven.ToString("yyyy-MM-dd")"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DateGiven" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="NextDoseDate" class="form-label"></label>
+        <input asp-for="NextDoseDate"
+               type="date"
+               class="form-control"
+               value="@(Model.NextDoseDate?.ToString("yyyy-MM-dd"))"
+               data-val-nextdoseafter="Sonraki doz tarihi, aşı tarihinden önce olamaz." />
+        <span asp-validation-for="NextDoseDate" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Aşı markası, doz bilgisi veya gözlemler..."></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>

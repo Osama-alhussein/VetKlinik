@@ -1,0 +1,22 @@
+@model VetKlinik.ViewModels.Doctors.DoctorFormViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
+}
+
+<h2 class="mb-3">Yeni Veteriner Hekim Ekle</h2>
+
+<div class="card shadow-sm" style="max-width: 780px;">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_DoctorFormFields" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

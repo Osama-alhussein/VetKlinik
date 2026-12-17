@@ -1,0 +1,23 @@
+@model VetKlinik.ViewModels.Services.ServiceFormViewModel
+@{
+    ViewData["Title"] = "Hizmet Düzenle";
+}
+
+<h2 class="mb-3">Hizmet Düzenle</h2>
+
+<div class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_ServiceFormFields" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Güncelle</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

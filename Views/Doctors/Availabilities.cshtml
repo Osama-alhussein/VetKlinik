@@ -1,0 +1,131 @@
+@model VetKlinik.ViewModels.Doctors.DoctorAvailabilityFormViewModel
+@{
+    ViewData["Title"] = $"Müsaitlik Takvimi — {Model.DoctorName}";
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        [DayOfWeek.Monday] = "Pazartesi",
+        [DayOfWeek.Tuesday] = "Salı",
+        [DayOfWeek.Wednesday] = "Çarşamba",
+        [DayOfWeek.Thursday] = "Perşembe",
+        [DayOfWeek.Friday] = "Cuma",
+        [DayOfWeek.Saturday] = "Cumartesi",
+        [DayOfWeek.Sunday] = "Pazar"
+    };
+    var orderedDays = new[]
+    {
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,
+        DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Müsaitlik Takvimi — @Model.DoctorName</h2>
+        <small class="text-muted">Klinik Çalışma Saatleri: @Model.ClinicOpenTime.ToString("HH:mm") - @Model.ClinicCloseTime.ToString("HH:mm")</small>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.DoctorId" class="btn btn-outline-secondary btn-sm">Profile Dön</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Yeni Müsaitlik Dilimi Ekle</div>
+            <div class="card-body">
+                <form asp-action="AddAvailability" method="post">
+                    <input type="hidden" asp-for="DoctorId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Day" class="form-label"></label>
+                        <select asp-for="Day" class="form-select">
+                            @foreach (var d in orderedDays)
+                            {
+                                <option value="@d">@dayNames[d]</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Day" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label asp-for="StartTime" class="form-label"></label>
+                            <input asp-for="StartTime" type="time" class="form-control" value="@Model.StartTime.ToString("HH:mm")" />
+                            <span asp-validation-for="StartTime" class="text-danger"></span>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label asp-for="EndTime" class="form-label"></label>
+                            <input asp-for="EndTime"
+                                   type="time"
+                                   class="form-control"
+                                   value="@Model.EndTime.ToString("HH:mm")"
+                                   data-val-endtimeafter="Bitiş saati başlangıç saatinden sonra olmalıdır." />
+                            <span asp-validation-for="EndTime" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Saat Dilimi Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Tanımlı Müsaitlik Saatleri</div>
+            <div class="card-body">
+                @if (Model.ExistingSlots.Count == 0)
+                {
+                    <div class="alert alert-info mb-0">Henüz tanımlı müsaitlik dilimi bulunmamaktadır.</div>
+                }
+                else
+                {
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                                <th style="width: 90px;">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var slot in Model.ExistingSlots)
+                        {
+                            <tr>
+                                <td>@dayNames[slot.Day]</td>
+                                <td>@slot.StartTime.ToString("HH:mm")</td>
+                                <td>@slot.EndTime.ToString("HH:mm")</td>
+                                <td>
+                                    <form asp-action="DeleteAvailability" method="post" class="d-inline"
+                                          data-confirm="Bu müsaitlik saat dilimini silmek istediğinizden emin misiniz?">
+                                        <input type="hidden" name="doctorId" value="@Model.DoctorId" />
+                                        <input type="hidden" name="availabilityId" value="@slot.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function ($) {
+            if (!$ || !$.validator) return;
+
+            $.validator.addMethod("endtimeafter", function (value) {
+                var startTime = $("#StartTime").val();
+                if (!value || !startTime) return true;
+                return value > startTime;
+            });
+
+            $.validator.unobtrusive.adapters.addBool("endtimeafter");
+        })(jQuery);
+    </script>
+}

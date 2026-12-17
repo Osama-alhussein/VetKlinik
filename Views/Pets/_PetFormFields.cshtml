@@ -1,0 +1,74 @@
+@using System.Globalization
+@model VetKlinik.ViewModels.Pets.PetFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+@if (User.IsInRole(Roles.Admin) && Model.Owners != null)
+{
+    <div class="mb-3">
+        <label asp-for="OwnerId" class="form-label"></label>
+        <select asp-for="OwnerId" asp-items="Model.Owners" class="form-select"></select>
+        <span asp-validation-for="OwnerId" class="text-danger"></span>
+    </div>
+}
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Species" class="form-label"></label>
+        <input asp-for="Species" class="form-control" placeholder="Örn: Kedi, Köpek" />
+        <span asp-validation-for="Species" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Breed" class="form-label"></label>
+        <input asp-for="Breed" class="form-control" placeholder="Örn: British Shorthair" />
+        <span asp-validation-for="Breed" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate"
+               type="date"
+               class="form-control"
+               value="@Model.BirthDate.ToString("yyyy-MM-dd")"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="WeightKg" class="form-label"></label>
+        <input asp-for="WeightKg"
+               type="number"
+               step="0.1"
+               min="0.1"
+               max="500"
+               class="form-control"
+               value="@Model.WeightKg.ToString("0.##", CultureInfo.InvariantCulture)" />
+        <span asp-validation-for="WeightKg" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Photo" class="form-label"></label>
+    <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+    <div class="form-text">İsteğe bağlı. En fazla 5 MB (.jpg, .jpeg, .png, .webp).</div>
+    <span asp-validation-for="Photo" class="text-danger"></span>
+</div>
+
+@if (Model.IsEdit && !string.IsNullOrEmpty(Model.ExistingPhotoPath))
+{
+    <div class="mb-3">
+        <label class="form-label d-block">Mevcut Fotoğraf</label>
+        <img src="@Model.ExistingPhotoPath" alt="@Model.Name" class="rounded border mb-2" style="max-height: 140px;" />
+        <div class="form-check">
+            <input asp-for="RemovePhoto" class="form-check-input" />
+            <label asp-for="RemovePhoto" class="form-check-label"></label>
+        </div>
+    </div>
+}

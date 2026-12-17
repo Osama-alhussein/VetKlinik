@@ -1,0 +1,129 @@
+@model VetKlinik.ViewModels.Dashboard.VeterinerDashboardViewModel
+@{
+    ViewData["Title"] = "Veteriner Hekim Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Hoş Geldiniz, @Model.DoctorName</h2>
+        <small class="text-muted">Veteriner Hekim Çalışma Paneli</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Doctors" asp-action="MyProfile" class="btn btn-outline-primary btn-sm">Profilim ve Müsaitlik</a>
+        <a asp-controller="Vaccines" asp-action="Index" class="btn btn-outline-info btn-sm">Aşı Kayıtları</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Atanan Toplam Randevu</div>
+                <div class="display-6 fw-bold">@Model.AssignedAppointmentsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Onay Bekleyenler</div>
+                <div class="display-6 fw-bold text-warning">@Model.PendingApprovalsCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Yaklaşan Randevular</div>
+                <div class="display-6 fw-bold text-success">@Model.UpcomingAppointmentsCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Onay Bekleyen Randevular</div>
+            <div class="card-body">
+                @if (Model.PendingAppointments.Count == 0)
+                {
+                    <p class="text-muted mb-0">Onay bekleyen randevu bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hayvan</th>
+                                    <th>Hizmet</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var appt in Model.PendingAppointments)
+                            {
+                                <tr>
+                                    <td>@appt.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@appt.PetName</td>
+                                    <td>@appt.ServiceName</td>
+                                    <td>
+                                        <a asp-controller="Appointments" asp-action="Manage" asp-route-id="@appt.Id" class="btn btn-sm btn-success">Onayla / Yönet</a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Yaklaşan Randevularım</span>
+                <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+            </div>
+            <div class="card-body">
+                @if (Model.UpcomingAppointments.Count == 0)
+                {
+                    <p class="text-muted mb-0">Yaklaşan randevu bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Hayvan</th>
+                                    <th>Hizmet</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var appt in Model.UpcomingAppointments)
+                            {
+                                <tr>
+                                    <td>@appt.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@appt.PetName</td>
+                                    <td>@appt.ServiceName</td>
+                                    <td>
+                                        <a asp-controller="Appointments" asp-action="Details" asp-route-id="@appt.Id" class="badge text-decoration-none @(appt.Status == AppointmentStatus.Approved ? "bg-success" : "bg-warning text-dark")">
+                                            @(appt.Status == AppointmentStatus.Approved ? "Onaylandı" : "Bekliyor")
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

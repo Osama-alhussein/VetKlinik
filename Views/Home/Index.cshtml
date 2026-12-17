@@ -1,0 +1,110 @@
+@using VetKlinik.DTOs
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinics = ViewData["Clinics"] as IReadOnlyList<Clinic> ?? [];
+    var services = ViewData["ActiveServices"] as IReadOnlyList<ServiceListItemDto> ?? [];
+}
+
+<div class="vet-hero p-4 p-md-5 mb-4 shadow-sm">
+    <div class="container-fluid py-2">
+        <h1 class="display-5 fw-bold mb-2">VetKlinik — Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
+        <p class="lead mb-4 opacity-90">
+            Evcil hayvanlarınızın muayene geçmişi, aşı takvimi ve veteriner randevularını tek yerden güvenle yönetin.
+        </p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Dashboard" asp-action="Index" class="btn btn-light fw-semibold">
+                    Panelime Git
+                </a>
+                @if (User.IsInRole(Roles.Uye) || User.IsInRole(Roles.Admin))
+                {
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-outline-light">
+                        Yeni Randevu Al
+                    </a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light">
+                        Evcil Hayvanlarım
+                    </a>
+                }
+                <a asp-controller="Vaccines" asp-action="Index" class="btn btn-outline-light">
+                    Aşı Takvimi
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-light fw-semibold">Giriş Yap</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light">Üye Ol</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-header bg-white fw-semibold">Klinik Bilgileri ve Çalışma Saatleri</div>
+            <div class="card-body">
+                @if (clinics.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz kayıtlı klinik bulunmamaktadır.</p>
+                }
+                else
+                {
+                    @foreach (var c in clinics)
+                    {
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h5 class="mb-1">@c.Name</h5>
+                            <p class="mb-1 small text-muted">@(c.Address ?? "-")</p>
+                            <p class="mb-1 small"><strong>Telefon:</strong> @(c.Phone ?? "-")</p>
+                            <span class="badge bg-success">
+                                Çalışma Saatleri: @c.OpenTime.ToString("HH:mm") - @c.CloseTime.ToString("HH:mm")
+                            </span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100 border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Sunulan Aktif Hizmetler</span>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Services" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+                }
+            </div>
+            <div class="card-body">
+                @if (services.Count == 0)
+                {
+                    <p class="text-muted mb-0">Şu anda aktif hizmet bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <div class="row g-2">
+                        @foreach (var s in services)
+                        {
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong>@s.Name</strong>
+                                        <span class="badge bg-primary">@s.Price.ToString("N0") ₺</span>
+                                    </div>
+                                    <small class="text-muted d-block">@s.DurationMinutes dakika</small>
+                                    @if (!string.IsNullOrWhiteSpace(s.Description))
+                                    {
+                                        <small class="text-secondary">@s.Description</small>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

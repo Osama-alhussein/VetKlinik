@@ -1,0 +1,117 @@
+@model VetKlinik.ViewModels.Dashboard.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli (Admin Dashboard)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Yönetim Paneli</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Admin" asp-action="Users" class="btn btn-outline-primary btn-sm">Kullanıcılar & Roller</a>
+        <a asp-controller="Clinics" asp-action="Index" class="btn btn-outline-secondary btn-sm">Klinik</a>
+        <a asp-controller="Services" asp-action="Index" class="btn btn-outline-secondary btn-sm">Hizmetler</a>
+        <a asp-controller="Doctors" asp-action="Index" class="btn btn-outline-secondary btn-sm">Veterinerler</a>
+        <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-secondary btn-sm">Evcil Hayvanlar</a>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevular</a>
+        <a asp-controller="Vaccines" asp-action="Index" class="btn btn-outline-secondary btn-sm">Aşılar</a>
+        <a asp-controller="Admin" asp-action="Reports" class="btn btn-primary btn-sm">Raporlar (API)</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Kullanıcı</div>
+                <div class="display-6 fw-bold">@Model.TotalUsers</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Evcil Hayvanlar</div>
+                <div class="display-6 fw-bold">@Model.TotalPets</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Veteriner Hekimler</div>
+                <div class="display-6 fw-bold">@Model.TotalVeterinarians</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Hizmetler</div>
+                <div class="display-6 fw-bold">@Model.TotalServices</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Randevu</div>
+                <div class="display-6 fw-bold">@Model.TotalAppointments</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-2">
+        <div class="card stat-card shadow-sm h-100 border-warning">
+            <div class="card-body">
+                <div class="text-muted small">Bekleyen Randevu</div>
+                <div class="display-6 fw-bold text-warning">@Model.PendingAppointments</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Onay Bekleyen Randevular</span>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-sm btn-outline-primary">Tüm Randevular</a>
+    </div>
+    <div class="card-body">
+        @if (Model.RecentPendingAppointments.Count == 0)
+        {
+            <div class="alert alert-info mb-0">Şu anda onay bekleyen randevu bulunmamaktadır.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Evcil Hayvan</th>
+                            <th>Sahibi</th>
+                            <th>Hizmet</th>
+                            <th>Veteriner</th>
+                            <th>Durum</th>
+                            <th style="width: 160px;">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var appt in Model.RecentPendingAppointments)
+                    {
+                        <tr>
+                            <td>@appt.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="fw-semibold">@appt.PetName</td>
+                            <td>@appt.OwnerName</td>
+                            <td>@appt.ServiceName</td>
+                            <td>@appt.DoctorName</td>
+                            <td><span class="badge bg-warning text-dark">Bekliyor</span></td>
+                            <td>
+                                <a asp-controller="Appointments" asp-action="Manage" asp-route-id="@appt.Id" class="btn btn-sm btn-success">Yönet</a>
+                                <a asp-controller="Appointments" asp-action="Details" asp-route-id="@appt.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
